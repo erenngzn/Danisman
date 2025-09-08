@@ -1,0 +1,30 @@
+<%# Bu dosya, email ana menü sayfasının içeriğini barındırır %>
+<header class="main-header mb-4">
+    <h1 class="d-flex align-items-center"><i class="bi bi-envelope-fill me-3"></i>E-posta Yönetimi</h1>
+    <p class="lead text-muted">Pazarlama kampanyalarınızı buradan yönetin.</p>
+</header>
+
+<div class="row mt-4">
+    <div class="col-md-6 mb-4">
+        <a href="/admin/dashboard?view=email-templates" class="text-decoration-none text-dark">
+            <div class="card text-center h-100 action-card">
+                <div class="card-body p-5">
+                    <div class="action-icon" style="color: var(--theme-primary);"><i class="bi bi-journal-richtext"></i></div>
+                    <h4 class="card-title">Şablonları Yönet</h4>
+                    <p class="card-text">Yeni e-posta şablonları oluşturun, mevcut olanları görüntüleyin ve düzenleyin.</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 mb-4">
+        <a href="/admin/dashboard?view=new-campaign" class="text-decoration-none text-dark">
+            <div class="card text-center h-100 action-card">
+                <div class="card-body p-5">
+                    <div class="action-icon" style="color: var(--theme-secondary);"><i class="bi bi-send-fill"></i></div>
+                    <h4 class="card-title">Yeni Kampanya Başlat</h4>
+                    <p class="card-text">Bir şablon seçin, müşterilerinizi hedefleyin ve gönderimi başlatın.</p>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>

@@ -1,0 +1,211 @@
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row">
+                <!-- Şirket Bilgisi -->
+                <div class="col-lg-4 col-md-6 mb-4 mb-lg-0">
+                    <h6 class="footer-heading">Danışmanlık A.Ş.</h6>
+                    <p class="footer-text">
+                        İşletmenizin potansiyelini en üst düzeye çıkarmak için buradayız. Profesyonel ekibimizle, stratejik çözümler sunarak hedeflerinize ulaşmanızı sağlıyoruz.
+                    </p>
+                </div>
+                <!-- Hızlı Linkler -->
+                <div class="col-lg-2 col-md-3 col-6 mb-4 mb-md-0">
+                    <h6 class="footer-heading">Hızlı Linkler</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="/" class="footer-link">Ana Sayfa</a></li>
+                        <li><a href="/hizmetler" class="footer-link">Hizmetler</a></li>
+                        <li><a href="/hakkimizda" class="footer-link">Hakkımızda</a></li>
+                        <li><a href="/iletisim" class="footer-link">İletişim</a></li>
+                    </ul>
+                </div>
+                <!-- Yasal Linkler -->
+                <div class="col-lg-2 col-md-3 col-6 mb-4 mb-md-0">
+                    <h6 class="footer-heading">Yasal</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="/cerez-politikasi" class="footer-link">Çerez Politikası</a></li>
+                        <li><a href="/gizlilik-politikasi" class="footer-link">Gizlilik Politikası</a></li>
+                        <li><a href="/kullanim-kosullari" class="footer-link">K. Koşulları</a></li>
+                    </ul>
+                </div>
+                <!-- İletişim -->
+                <div class="col-lg-4 col-md-12">
+                    <h6 class="footer-heading">Bize Ulaşın</h6>
+                    <ul class="list-unstyled footer-contact-list">
+                        <li><i class="bi bi-geo-alt-fill"></i><span>İstanbul, Türkiye</span></li>
+                        <li><i class="bi bi-envelope-fill"></i><span>info@danismanlik.com</span></li>
+                        <li><i class="bi bi-telephone-fill"></i><span>+90 212 123 45 67</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center">
+                <div class="text-center text-md-start mb-3 mb-md-0">
+                    <span class="copyright-text">© 2025 Danışmanlık A.Ş. Tüm Hakları Saklıdır.</span>
+                </div>
+                <div class="social-icons mb-3 mb-md-0">
+                    <a href="#" class="social-icon" title="Facebook"><i class="bi bi-facebook"></i></a>
+                    <a href="#" class="social-icon" title="Twitter"><i class="bi bi-twitter-x"></i></a>
+                    <a href="#" class="social-icon" title="Instagram"><i class="bi bi-instagram"></i></a>
+                    <a href="#" class="social-icon" title="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                </div>
+                <div class="payment-logo">
+                    <span class="payment-text">Güvenli Ödeme</span>
+                    <img src="images/iyzicofooter.png" alt="iyzico ile güvenli ödeme">
+                </div>
+            </div>
+        </div>
+        <div class="footer-decoration"></div>
+    </footer>
+
+    <!-- Gerekli Stil Tanımlamaları -->
+    <style>
+        /* YENİ RENK PALETİ (Diğer dosyalarda tanımlı olsa da burada da olması tutarlılık sağlar) */
+        :root {
+            --theme-primary: #1f366b;
+            --theme-secondary: #008f70;
+            --theme-accent: #d63361;
+            --theme-light: #f8f9fa;
+            --theme-dark: #343a40;
+        }
+
+        .site-footer {
+            background-color: var(--theme-primary);
+            color: rgba(255, 255, 255, 0.7);
+            padding-top: 5rem;
+            font-size: 0.95rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .footer-heading {
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+        
+        .footer-text {
+            line-height: 1.8;
+        }
+
+        .footer-link {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-block;
+            margin-bottom: 0.6rem;
+            position: relative;
+        }
+
+        .footer-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: var(--theme-secondary);
+            transition: width 0.3s ease;
+        }
+
+        .footer-link:hover {
+            color: #ffffff;
+        }
+        
+        .footer-link:hover::after {
+            width: 100%;
+        }
+
+        .footer-contact-list li {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .footer-contact-list i {
+            color: var(--theme-secondary);
+            margin-right: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .footer-bottom {
+            padding: 1.5rem 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 3rem;
+        }
+
+        .copyright-text {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .social-icon {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.3rem;
+            margin: 0 0.8rem;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .social-icon:hover {
+            color: var(--theme-accent);
+            transform: translateY(-3px) scale(1.1);
+        }
+
+        .payment-logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .payment-text {
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.5);
+            margin-right: 1rem;
+        }
+
+        .payment-logo img {
+            height: 25px;
+            filter: brightness(0) invert(1);
+            opacity: 0.7;
+        }
+
+        .footer-decoration {
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            bottom: -100px;
+            right: -100px;
+            background-color: var(--theme-secondary);
+            border-radius: 50%;
+            opacity: 0.08;
+            transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .site-footer:hover .footer-decoration {
+            transform: scale(1.2);
+        }
+    </style>
+
+    <!-- Bootstrap JS (Eğer zaten yüklenmediyse) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <!-- AOS JS (Eğer zaten yüklenmediyse) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+
+    <script>
+        // AOS'u başlat (Eğer bu partial başka yerde başlatılmıyorsa)
+        if (typeof AOS !== 'undefined') {
+            AOS.init({
+                duration: 1000,
+                once: true,
+                offset: 50
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<%# Yeni, canlı önizlemeli e-posta şablonu düzenleme sayfası %>
+<header class="main-header mb-4 d-flex justify-content-between align-items-center">
+    <div>
+        <h1 class="d-flex align-items-center"><i class="bi bi-pencil-square me-3"></i>Şablonu Düzenle</h1>
+        <p class="lead text-muted">"<%= template.name %>" şablonunda değişiklik yapıyorsunuz.</p>
+    </div>
+    <a href="/admin/dashboard?view=email-templates" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-2"></i>Şablon Listesine Dön
+    </a>
+</header>
+
+<!-- Editör Alanı -->
+<div id="editor-container" data-aos="fade-in">
+    <div class="row g-4">
+        <!-- Sol Panel: Form Alanları -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <form id="email-content-form" onsubmit="return false;">
+                        <div class="mb-3">
+                            <label for="templateName" class="form-label">Şablon Adı (Panelde Görünür)</label>
+                            <input type="text" class="form-control" id="templateName" required value="<%= template.name %>">
+                        </div>
+                        <div class="mb-3">
+                            <label for="emailSubject" class="form-label">E-posta Konusu</label>
+                            <input type="text" class="form-control" id="emailSubject" required value="<%= template.subject %>">
+                        </div>
+                        <hr class="my-4">
+                        <div class="mb-3">
+                            <label for="emailTitle" class="form-label">Başlık</label>
+                            <input type="text" class="form-control" id="emailTitle" data-target="#preview-title">
+                        </div>
+                        <div class="mb-3 visually-hidden" id="image-url-field">
+                             <label for="imageUrl" class="form-label">Görsel URL</label>
+                             <input type="text" class="form-control" id="imageUrl" data-target="#preview-image">
+                        </div>
+                        <div class="mb-3">
+                            <label for="emailBody" class="form-label">İçerik Metni</label>
+                            <textarea class="form-control" id="emailBody" data-target="#preview-body" rows="6"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="buttonText" class="form-label">Buton Metni</label>
+                            <input type="text" class="form-control" id="buttonText" data-target="#preview-button">
+                        </div>
+                         <div class="mb-3">
+                            <label for="buttonUrl" class="form-label">Buton Linki</label>
+                            <input type="text" class="form-control" id="buttonUrl" data-target-href="#preview-button">
+                        </div>
+                        <div class="d-flex justify-content-end mt-4">
+                            <a href="/admin/dashboard?view=email-templates" class="btn btn-secondary btn-lg me-2">İptal</a>
+                            <button type="button" id="save-template-btn" class="btn btn-primary btn-lg">Değişiklikleri Kaydet</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- Sağ Panel: Canlı Önizleme -->
+        <div class="col-lg-7">
+            <div class="preview-wrapper">
+                <iframe id="preview-iframe" title="E-posta Önizlemesi"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .preview-wrapper {
+        position: sticky;
+        top: 100px;
+        width: 100%;
+        height: 600px;
+        border: 1px solid #dee2e6;
+        border-radius: 0.375rem;
+        overflow: hidden;
+        background: #fff;
+    }
+    #preview-iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+</style>
+
+<!-- Şablon verisini güvenli bir şekilde sayfaya gömmek için kullanılır -->
+<script id="template-data" type="application/json">
+    <%- JSON.stringify(template) %>
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const templateDataElement = document.getElementById('template-data');
+    const template = JSON.parse(templateDataElement.textContent);
+    const previewIframe = document.getElementById('preview-iframe');
+    const form = document.getElementById('email-content-form');
+    const imageUrlField = document.getElementById('image-url-field');
+    const savedHtml = template.body;
+    const baseTemplateType = template.base_template;
+
+    const iframeDoc = previewIframe.contentWindow.document;
+    iframeDoc.open();
+    iframeDoc.write(savedHtml);
+    iframeDoc.close();
+
+    previewIframe.onload = () => {
+        populateFormFromPreview();
+        form.addEventListener('input', updatePreview);
+    };
+
+    function populateFormFromPreview() {
+        const doc = previewIframe.contentWindow.document;
+        if (baseTemplateType === 'template_promo') {
+            imageUrlField.classList.remove('visually-hidden');
+        }
+        document.getElementById('emailTitle').value = doc.querySelector('#preview-title')?.textContent || '';
+        document.getElementById('emailBody').value = doc.querySelector('#preview-body')?.textContent || '';
+        document.getElementById('buttonText').value = doc.querySelector('#preview-button')?.textContent || '';
+        document.getElementById('buttonUrl').value = doc.querySelector('#preview-button')?.getAttribute('href') || '';
+        const imageElement = doc.querySelector('#preview-image');
+        if (imageElement) {
+            document.getElementById('imageUrl').value = imageElement.src;
+        }
+    }
+
+    function updatePreview() {
+        const doc = previewIframe.contentWindow.document;
+        form.querySelectorAll('input[data-target], textarea[data-target]').forEach(input => {
+            const targetElement = doc.querySelector(input.dataset.target);
+            if (targetElement) {
+                if (input.id === 'imageUrl') {
+                    targetElement.src = input.value || 'https://placehold.co/600x300/CCCCCC/FFFFFF?text=Görsel';
+                } else {
+                    targetElement.textContent = input.value || ' ';
+                }
+            }
+        });
+        form.querySelectorAll('input[data-target-href]').forEach(input => {
+             const targetElement = doc.querySelector(input.dataset.targetHref);
+             if(targetElement) {
+                targetElement.href = input.value || '#';
+             }
+        });
+    }
+    
+    document.getElementById('save-template-btn').addEventListener('click', async () => {
+        const name = document.getElementById('templateName').value;
+        const subject = document.getElementById('emailSubject').value;
+        if (!name || !subject) {
+            alert('Lütfen Şablon Adı ve E-posta Konusu alanlarını doldurun.');
+            return;
+        }
+        const finalHtml = previewIframe.contentWindow.document.documentElement.outerHTML;
+        const dataToSave = { name, subject, body: finalHtml, base_template: baseTemplateType };
+        
+        try {
+            const response = await fetch('/admin/email/edit/<%= template.id %>', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dataToSave)
+            });
+            if (response.ok) {
+                window.location.href = '/admin/dashboard?view=email-templates';
+            } else {
+                const error = await response.json();
+                alert('Bir hata oluştu: ' + (error.message || 'Sunucu hatası'));
+            }
+        } catch (err) {
+            console.error('Kaydetme hatası:', err);
+            alert('Şablon kaydedilirken bir ağ hatası oluştu.');
+        }
+    });
+});
+</script>

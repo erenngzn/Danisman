@@ -1,0 +1,243 @@
+<%# Yeni, canlı önizlemeli e-posta şablonu oluşturma sayfası %>
+<header class="main-header mb-4 d-flex justify-content-between align-items-center">
+    <div>
+        <h1 class="d-flex align-items-center"><i class="bi bi-palette-fill me-3"></i>Yeni Şablon Oluştur</h1>
+        <p class="lead text-muted">Önce bir tema seçin, ardından içeriği düzenleyin.</p>
+    </div>
+    <a href="/admin/dashboard?view=email-templates" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-2"></i>Şablon Listesine Dön
+    </a>
+</header>
+
+<!-- 1. Adım: Şablon Seçim Alanı -->
+<div id="template-selection-container" data-aos="fade-in">
+    <h4 class="mb-3 fw-bold">1. Bir Tema Seçin</h4>
+    <div class="row">
+        <!-- Minimalist Tema -->
+        <div class="col-md-4 mb-4">
+            <div class="card template-card h-100" data-template="template_minimal">
+                <div class="card-img-top d-flex align-items-center justify-content-center bg-light" style="aspect-ratio: 4/3;">
+                    <i class="bi bi-file-text-fill text-secondary" style="font-size: 80px;"></i>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">Minimalist</h5>
+                    <p class="card-text small">Sade ve metin odaklı iletişim için ideal.</p>
+                </div>
+            </div>
+        </div>
+        <!-- Promosyon Teması -->
+        <div class="col-md-4 mb-4">
+            <div class="card template-card h-100" data-template="template_promo">
+                <div class="card-img-top d-flex align-items-center justify-content-center bg-light" style="aspect-ratio: 4/3;">
+                    <i class="bi bi-megaphone-fill text-danger"></i>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">Promosyon</h5>
+                    <p class="card-text small">Görsel ve kampanya odaklı duyurular için.</p>
+                </div>
+            </div>
+        </div>
+        <!-- Resmi Tema -->
+        <div class="col-md-4 mb-4">
+            <div class="card template-card h-100" data-template="template_formal">
+                 <div class="card-img-top d-flex align-items-center justify-content-center bg-light" style="aspect-ratio: 4/3;">
+                    <i class="bi bi-building-fill text-primary"></i>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">Resmi Duyuru</h5>
+                    <p class="card-text small">Kurumsal bildirimler ve önemli duyurular için.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. Adım: Editör Alanı (Başlangıçta Gizli) -->
+<div id="editor-container" class="visually-hidden">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0 fw-bold">2. İçeriği Düzenleyin</h4>
+        <button id="change-template-btn" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Temayı Değiştir
+        </button>
+    </div>
+    <div class="row g-4">
+        <!-- Sol Panel: Form Alanları -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <form id="email-content-form" onsubmit="return false;">
+                        <div class="mb-3">
+                            <label for="templateName" class="form-label">Şablon Adı (Panelde Görünür)</label>
+                            <input type="text" class="form-control" id="templateName" required placeholder="Örn: Yeni Yıl Kampanyası">
+                        </div>
+                        <div class="mb-3">
+                            <label for="emailSubject" class="form-label">E-posta Konusu</label>
+                            <input type="text" class="form-control" id="emailSubject" required placeholder="Müşterinin göreceği konu">
+                        </div>
+                        <hr class="my-4">
+                        <div class="mb-3">
+                            <label for="emailTitle" class="form-label">Başlık</label>
+                            <input type="text" class="form-control" id="emailTitle" data-target="#preview-title" placeholder="Ana Başlık">
+                        </div>
+                        <div class="mb-3 visually-hidden" id="image-url-field">
+                             <label for="imageUrl" class="form-label">Görsel URL</label>
+                             <input type="text" class="form-control" id="imageUrl" data-target="#preview-image" placeholder="https://...">
+                        </div>
+                        <div class="mb-3">
+                            <label for="emailBody" class="form-label">İçerik Metni</label>
+                            <textarea class="form-control" id="emailBody" data-target="#preview-body" rows="6" placeholder="E-posta içeriğini buraya yazın..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="buttonText" class="form-label">Buton Metni</label>
+                            <input type="text" class="form-control" id="buttonText" data-target="#preview-button" placeholder="Daha Fazla Bilgi Al">
+                        </div>
+                         <div class="mb-3">
+                            <label for="buttonUrl" class="form-label">Buton Linki</label>
+                            <input type="text" class="form-control" id="buttonUrl" data-target-href="#preview-button" placeholder="https://...">
+                        </div>
+                        <div class="d-grid mt-4">
+                            <button type="button" id="save-template-btn" class="btn btn-primary btn-lg">Şablonu Kaydet</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- Sağ Panel: Canlı Önizleme -->
+        <div class="col-lg-7">
+            <div class="preview-wrapper">
+                <iframe id="preview-iframe" title="E-posta Önizlemesi"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .template-card {
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+        border: 2px solid transparent;
+    }
+    .template-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+    .template-card.selected {
+        border-color: var(--bs-primary);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    .preview-wrapper {
+        position: sticky;
+        top: 100px;
+        width: 100%;
+        height: 600px;
+        border: 1px solid #dee2e6;
+        border-radius: 0.375rem;
+        overflow: hidden;
+        background: #fff;
+    }
+    #preview-iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+    #editor-container.fade-in {
+        animation: fadeIn 0.5s ease-in-out;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // E-posta uyumlu footer HTML'i
+    const emailFooter = `<table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #1f366b; color: #ffffff; padding: 20px 30px; margin-top: 30px;"><tr><td align="center"><table border="0" cellpadding="0" cellspacing="0" width="100%"><tr><td style="padding-bottom: 15px; text-align: center;"><a href="#" target="_blank" style="margin: 0 10px; color: #ffffff; text-decoration: none;">Facebook</a><a href="#" target="_blank" style="margin: 0 10px; color: #ffffff; text-decoration: none;">Twitter</a><a href="#" target="_blank" style="margin: 0 10px; color: #ffffff; text-decoration: none;">LinkedIn</a></td></tr><tr><td style="font-family: Arial, sans-serif; font-size: 12px; color: #dddddd; text-align: center;"><p style="margin: 5px 0;">Danışmanlık A.Ş. | İstanbul, Türkiye</p><p style="margin: 5px 0;">info@danismanlik.com | +90 212 123 45 67</p><p style="margin: 10px 0 0 0;">© 2025 Danışmanlık A.Ş. Tüm Hakları Saklıdır.</p></td></tr></table></td></tr></table>`;
+
+    const baseTemplates = {
+        template_minimal: `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Email Template</title></head><body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f4f4;"><table align="center" border="0" cellpadding="0" cellspacing="0" width="600" style="border-collapse: collapse; margin-top: 20px; margin-bottom: 20px; background-color: #ffffff;"><tr><td style="padding: 40px 30px 40px 30px;"><table border="0" cellpadding="0" cellspacing="0" width="100%"><tr><td style="color: #153643; font-family: Arial, sans-serif; font-size: 24px; font-weight: bold;"><h1 id="preview-title" style="margin: 0;">Başlık Buraya Gelecek</h1></td></tr><tr><td style="padding: 20px 0 30px 0; color: #555555; font-family: Arial, sans-serif; font-size: 16px; line-height: 24px;"><p id="preview-body" style="margin: 0;">İçerik metni buraya gelecek.</p></td></tr><tr><td><table border="0" cellpadding="0" cellspacing="0"><tr><td align="center" style="border-radius: 5px;" bgcolor="#007bff"><a id="preview-button" href="#" target="_blank" style="font-size: 16px; font-family: Arial, sans-serif; color: #ffffff; text-decoration: none; border-radius: 5px; padding: 12px 25px; border: 1px solid #007bff; display: inline-block;">Buton Metni</a></td></tr></table></td></tr></table>${emailFooter}</td></tr></table></body></html>`,
+        template_promo: `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Email Template</title></head><body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #ffffff;"><table align="center" border="0" cellpadding="0" cellspacing="0" width="600" style="border-collapse: collapse; margin-top: 20px; margin-bottom: 20px; border: 1px solid #cccccc; box-shadow: 0 0 10px rgba(0,0,0,0.1);"><tr><td><a href="#" target="_blank"><img id="preview-image" src="https://placehold.co/600x300/d63361/ffffff?text=Kampanya+Görseli" alt="Promosyon Görseli" width="600" style="display: block;"></a></td></tr><tr><td style="padding: 40px 30px 40px 30px;" align="center"><table border="0" cellpadding="0" cellspacing="0" width="100%"><tr><td style="color: #d63361; font-family: Arial, sans-serif; font-size: 28px; font-weight: bold; text-align: center;"><h1 id="preview-title" style="margin: 0;">Harika Bir Teklif!</h1></td></tr><tr><td style="padding: 20px 0 30px 0; color: #555555; font-family: Arial, sans-serif; font-size: 16px; line-height: 24px; text-align: center;"><p id="preview-body" style="margin: 0;">Bu inanılmaz fırsatı kaçırmayın.</p></td></tr><tr><td align="center"><table border="0" cellpadding="0" cellspacing="0"><tr><td align="center" style="border-radius: 25px;" bgcolor="#d63361"><a id="preview-button" href="#" target="_blank" style="font-size: 18px; font-family: Arial, sans-serif; font-weight: bold; color: #ffffff; text-decoration: none; border-radius: 25px; padding: 15px 35px; border: 1px solid #d63361; display: inline-block;">Hemen İncele</a></td></tr></table></td></tr></table></td></tr><tr><td>${emailFooter}</td></tr></table></body></html>`,
+        template_formal: `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Email Template</title></head><body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f9f9f9;"><table align="center" border="0" cellpadding="0" cellspacing="0" width="600" style="border-collapse: collapse; margin-top: 20px; margin-bottom: 20px; background-color: #ffffff; border: 1px solid #e0e0e0;"><tr><td align="center" bgcolor="#1f366b" style="padding: 20px 0 20px 0;"><h2 style="color: #ffffff; margin: 0; font-family: Arial, sans-serif;">Danışmanlık A.Ş.</h2></td></tr><tr><td style="padding: 40px 30px 40px 30px;"><table border="0" cellpadding="0" cellspacing="0" width="100%"><tr><td style="color: #153643; font-family: Arial, sans-serif; font-size: 24px; font-weight: bold;"><h1 id="preview-title" style="margin: 0;">Önemli Duyuru</h1></td></tr><tr><td style="padding: 20px 0 30px 0; color: #555555; font-family: Arial, sans-serif; font-size: 16px; line-height: 24px;"><p id="preview-body" style="margin: 0;">Size önemli bir konuda bilgi vermek için yazıyoruz.</p></td></tr><tr><td><table border="0" cellpadding="0" cellspacing="0"><tr><td align="center" style="border-radius: 5px;" bgcolor="#555555"><a id="preview-button" href="#" target="_blank" style="font-size: 16px; font-family: Arial, sans-serif; color: #ffffff; text-decoration: none; border-radius: 5px; padding: 12px 25px; border: 1px solid #555555; display: inline-block;">Detayları Gör</a></td></tr></table></td></tr></table></td></tr><tr><td>${emailFooter}</td></tr></table></body></html>`
+    };
+
+    let selectedTemplateKey = null;
+    const selectionContainer = document.getElementById('template-selection-container');
+    const editorContainer = document.getElementById('editor-container');
+    const previewIframe = document.getElementById('preview-iframe');
+    const form = document.getElementById('email-content-form');
+    const imageUrlField = document.getElementById('image-url-field');
+
+    document.querySelectorAll('.template-card').forEach(card => {
+        card.addEventListener('click', () => {
+            selectedTemplateKey = card.dataset.template;
+            selectionContainer.classList.add('visually-hidden');
+            editorContainer.classList.remove('visually-hidden');
+            editorContainer.classList.add('fade-in');
+            imageUrlField.classList.toggle('visually-hidden', selectedTemplateKey !== 'template_promo');
+            const iframeDoc = previewIframe.contentWindow.document;
+            iframeDoc.open();
+            iframeDoc.write(baseTemplates[selectedTemplateKey]);
+            iframeDoc.close();
+            previewIframe.onload = () => { updatePreview(); };
+        });
+    });
+
+    document.getElementById('change-template-btn').addEventListener('click', () => {
+        editorContainer.classList.add('visually-hidden');
+        editorContainer.classList.remove('fade-in');
+        selectionContainer.classList.remove('visually-hidden');
+        selectedTemplateKey = null;
+    });
+
+    form.addEventListener('input', updatePreview);
+
+    function updatePreview() {
+        if (!selectedTemplateKey || !previewIframe.contentWindow.document.body) return;
+        const iframeDoc = previewIframe.contentWindow.document;
+        form.querySelectorAll('input[data-target], textarea[data-target]').forEach(input => {
+            const targetElement = iframeDoc.querySelector(input.dataset.target);
+            if (targetElement) {
+                if (input.id === 'imageUrl') {
+                    targetElement.src = input.value || 'https://placehold.co/600x300/d63361/ffffff?text=Görsel+Yükle';
+                } else {
+                    targetElement.textContent = input.value || ' ';
+                }
+            }
+        });
+        form.querySelectorAll('input[data-target-href]').forEach(input => {
+             const targetElement = iframeDoc.querySelector(input.dataset.targetHref);
+             if(targetElement) {
+                targetElement.href = input.value || '#';
+             }
+        });
+    }
+    
+    document.getElementById('save-template-btn').addEventListener('click', async () => {
+        const name = document.getElementById('templateName').value;
+        const subject = document.getElementById('emailSubject').value;
+        if (!name || !subject) {
+            alert('Lütfen Şablon Adı ve E-posta Konusu alanlarını doldurun.');
+            return;
+        }
+        const finalHtml = previewIframe.contentWindow.document.documentElement.outerHTML;
+        const dataToSave = { name, subject, body: finalHtml, base_template: selectedTemplateKey };
+        
+        try {
+            const response = await fetch('/admin/email/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dataToSave)
+            });
+            if (response.ok) {
+                window.location.href = '/admin/dashboard?view=email-templates';
+            } else {
+                const error = await response.json();
+                alert('Bir hata oluştu: ' + (error.message || 'Sunucu hatası'));
+            }
+        } catch (err) {
+            console.error('Kaydetme hatası:', err);
+            alert('Şablon kaydedilirken bir ağ hatası oluştu.');
+        }
+    });
+});
+</script>

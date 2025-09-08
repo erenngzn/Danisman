@@ -1,0 +1,349 @@
+<%- include('partials/header', { title: 'Ödeme' }) %>
+
+<main>
+    <section class="checkout-section">
+        <div class="container">
+            <div class="row g-5">
+                <!-- Sol Taraf: Fatura ve Ödeme Alanı -->
+                <div class="col-lg-7" data-aos="fade-right">
+                    <div class="form-wrapper">
+                        
+                        <!-- 1. Adım: Fatura Bilgileri Formu -->
+                        <div id="billing-form-container">
+                            <h2 class="section-title mb-4">Fatura ve Ödeme Bilgileri</h2>
+                            <!-- Hata Mesajları Alanı -->
+                            <div id="error-message-container" class="mb-3"></div>
+                            <form id="paymentForm" novalidate>
+                                <input type="hidden" name="planAdi" value="<%= plan.name %>">
+                                <input type="hidden" name="planFiyati" id="finalPriceInput" value="<%= plan.price %>">
+                                
+                                <h5 class="form-section-title">Kişisel Bilgiler</h5>
+                                <div class="row g-3 mb-4">
+                                    <div class="col-12">
+                                        <label for="fullName" class="form-label">Ad Soyad</label>
+                                        <input type="text" class="form-control" id="fullName" name="buyer_name" required placeholder="Adınızı ve soyadınızı girin">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="email" class="form-label">E-posta Adresi</label>
+                                        <input type="email" class="form-control" id="email" name="buyer_email" required placeholder="ornek@email.com">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="phone" class="form-label">Telefon Numarası</label>
+                                        <!-- YENİ: Telefon alanı güncellendi -->
+                                        <input type="tel" class="form-control" id="phone" name="buyer_phone" required placeholder="5XX XXX XX XX" maxlength="13">
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="address" class="form-label">Adres</label>
+                                        <textarea class="form-control" id="address" name="buyer_address" rows="3" required placeholder="Fatura adresinizi girin..."></textarea>
+                                    </div>
+                                </div>
+                                <hr class="my-4">
+                                <div class="mb-4">
+                                <div class="g-recaptcha" data-sitekey="<%= siteKey %>"></div>
+                                </div>
+
+                                <div class="d-grid">
+                                    <button class="btn btn-submit w-100" type="button" id="submit-payment-button">
+                                        Ödemeye Devam Et <i class="bi bi-arrow-right-circle-fill ms-2"></i>
+                                    </button>
+                                </div>
+                                
+                            </form>
+                        </div>
+
+                        <!-- 2. Adım: iyzico Form Alanı (Başlangıçta gizli) -->
+                        <div id="iyzico-form-container" style="display: none; min-height: 700px;">
+                             <h2 class="section-title mb-4">Güvenli Ödeme</h2>
+                             <!-- iyzico'nun responsive formu bu div içine yüklenecek -->
+                             <div id="iyzipay-checkout-form"></div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Sağ Taraf: Sipariş Özeti -->
+                <div class="col-lg-5" data-aos="fade-left" data-aos-delay="100">
+                    <div class="summary-wrapper">
+                        <h4 class="summary-title mb-4">Sipariş Özeti</h4>
+                        <ul class="list-group mb-3">
+                            <li class="list-group-item d-flex justify-content-between lh-sm">
+                                <div>
+                                    <h6 class="my-0"><%= plan.name %></h6>
+                                    <small class="text-muted">Aylık Abonelik</small>
+                                </div>
+                                <span class="text-muted" id="originalPriceText">₺<%= plan.price %></span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between bg-light-accent" id="discount-row" style="display: none;">
+                                <div class="text-success-custom">
+                                    <h6 class="my-0">İndirim Kuponu</h6>
+                                    <small id="applied-coupon-code"></small>
+                                </div>
+                                <span class="text-success-custom" id="discount-amount"></span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between summary-total">
+                                <span>Toplam (TL)</span>
+                                <strong id="total-price">₺<%= plan.price %></strong>
+                            </li>
+                        </ul>
+                        <div class="coupon-wrapper my-4">
+                            <div class="input-group">
+                                <input type="text" class="form-control text-uppercase" id="couponCodeInput" placeholder="Kupon Kodu">
+                                <button type="button" class="btn btn-coupon" id="applyCouponBtn">Uygula</button>
+                            </div>
+                        </div>
+                        <div class="text-center mt-4">
+                            <img src="/images/iyzico.png" alt="iyzico" style="height: 30px;" onerror="this.style.display='none'">
+                            <p class="text-muted mt-2 small">iyzico ile Güvenli Ödeme Altyapısı</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Toast Mesajı Alanı -->
+<div class="toast-container position-fixed top-0 end-0 p-3">
+    <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header"><strong class="me-auto" id="toast-title"></strong><button type="button" class="btn-close" data-bs-dismiss="toast"></button></div>
+        <div class="toast-body" id="toast-body"></div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --theme-primary: #1f366b; --theme-secondary: #008f70; --theme-accent: #d63361;
+        --theme-light: #f8f9fa; --theme-dark: #343a40;
+    }
+    body { background-color: var(--theme-light); }
+    .checkout-section { padding: 100px 0; }
+    .section-title { font-weight: 700; color: var(--theme-primary); }
+    .form-section-title { font-weight: 600; color: var(--theme-primary); border-bottom: 2px solid var(--theme-light); padding-bottom: 0.5rem; margin-bottom: 1.5rem; }
+    .form-wrapper { background-color: #fff; padding: 2.5rem; border-radius: 20px; box-shadow: 0 20px 60px -20px rgba(31, 54, 107, 0.2); }
+    .form-label { font-weight: 500; color: var(--theme-dark); margin-bottom: 0.5rem; }
+    .form-control { background-color: var(--theme-light); border: 1px solid #e9ecef; padding: 0.9rem; border-radius: 10px; transition: all 0.3s ease; }
+    .form-control:focus { background-color: #fff; border-color: var(--theme-secondary); box-shadow: 0 0 0 0.25rem rgba(0, 143, 112, 0.15); }
+    .btn-submit { background-color: var(--theme-accent); color: #fff; padding: 1rem 2rem; border-radius: 50px; font-weight: 600; text-transform: uppercase; transition: all 0.3s ease; border: none; }
+    .btn-submit:hover { background-color: #b92b55; transform: translateY(-3px); box-shadow: 0 10px 20px rgba(214, 51, 97, 0.3); }
+    .summary-wrapper { background-color: #fff; padding: 2.5rem; border-radius: 20px; border: 1px solid #e9ecef; position: sticky; top: 120px; }
+    .summary-title { font-weight: 600; color: var(--theme-primary); }
+    .list-group-item { background-color: transparent; border-color: #e9ecef; }
+    .summary-total { font-size: 1.2rem; font-weight: bold; color: var(--theme-dark); }
+    .bg-light-accent { background-color: rgba(214, 51, 97, 0.05) !important; }
+    .text-success-custom { color: var(--theme-accent); }
+    .coupon-wrapper .form-control { border-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+    .btn-coupon { background-color: var(--theme-secondary); color: white; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+    .btn-coupon:hover { background-color: #007a61; }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const paymentForm = document.getElementById('paymentForm');
+        const submitButton = document.getElementById('submit-payment-button');
+        const billingFormContainer = document.getElementById('billing-form-container');
+        const iyzicoFormContainer = document.getElementById('iyzico-form-container');
+        const errorMessageContainer = document.getElementById('error-message-container');
+        const applyCouponBtn = document.getElementById('applyCouponBtn');
+        const couponCodeInput = document.getElementById('couponCodeInput');
+        const phoneInput = document.getElementById('phone'); // YENİ
+
+        // YENİ: Telefon numarasını anlık formatlama
+        phoneInput.addEventListener('input', function (e) {
+            let value = e.target.value.replace(/\D/g, ''); // Sadece rakamları al
+            
+            // Başında '0' varsa kaldır
+            if (value.startsWith('0')) {
+                value = value.substring(1);
+            }
+            
+            // 10 haneden fazlasını kes
+            value = value.slice(0, 10);
+
+            // "5XX XXX XX XX" formatına getir
+            let formattedValue = '';
+            if (value.length > 0) {
+                formattedValue = value.substring(0, 3);
+            }
+            if (value.length > 3) {
+                formattedValue += ' ' + value.substring(3, 6);
+            }
+            if (value.length > 6) {
+                formattedValue += ' ' + value.substring(6, 10);
+            }
+            
+            e.target.value = formattedValue.trim();
+        });
+
+        // Gömülü iyzico formu için script
+        submitButton.addEventListener('click', async function(event) {
+            if (!validateForm()) return;
+
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Lütfen Bekleyin...';
+            showError(''); // Önceki hataları temizle
+
+            const formData = new FormData(paymentForm);
+            const data = Object.fromEntries(formData.entries());
+            
+            // YENİ: Telefon numarasını sunucuya göndermeden önce boşlukları temizle
+            if (data.buyer_phone) {
+                data.buyer_phone = data.buyer_phone.replace(/\s/g, '');
+            }
+
+            try {
+                const response = await fetch('/odeme', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const responseText = await response.text();
+                console.log("Sunucudan gelen ham yanıt:", responseText);
+
+                if (!response.ok) {
+                    let errorMsg = `Güvenlik Doğrulaması Gerekli! Lütfen reCAPTCHA'yı tamamlayın. ${response.status}.`;
+                    try {
+                        const errorJson = JSON.parse(responseText);
+                        if(errorJson.errorMessage) {
+                           errorMsg = errorJson.errorMessage;
+                        }
+                    } catch(e) {
+                        errorMsg += ' Detaylar için tarayıcı konsolunu kontrol edin.';
+                    }
+                    showError(errorMsg);
+                    enableSubmitButton();
+                    return;
+                }
+
+                const result = JSON.parse(responseText);
+                console.log("Sunucudan gelen işlenmiş yanıt:", result);
+
+                if (result.status === 'success' && result.checkoutFormContent && result.checkoutFormContent.trim() !== '') {
+                    billingFormContainer.style.display = 'none';
+                    iyzicoFormContainer.style.display = 'block';
+                    const iyzicoTargetDiv = document.getElementById('iyzipay-checkout-form');
+                    iyzicoTargetDiv.innerHTML = result.checkoutFormContent;
+                    
+                    const scripts = iyzicoTargetDiv.getElementsByTagName('script');
+                    for (let i = 0; i < scripts.length; i++) {
+                        const script = document.createElement('script');
+                        if (scripts[i].src) {
+                            script.src = scripts[i].src;
+                        } else {
+                            script.innerHTML = scripts[i].innerHTML;
+                        }
+                        document.body.appendChild(script);
+                    }
+                } else {
+                    const specificError = result.errorMessage || 'Ödeme formu alınamadı. Sunucu yanıtı geçerli içerik barındırmıyor.';
+                    showError(specificError);
+                    enableSubmitButton();
+                }
+
+            } catch (error) {
+                console.error("Fetch API çağrısında kritik hata:", error);
+                showError('Sunucu ile iletişim kurulamadı. İnternet bağlantınızı veya sunucu durumunu kontrol edin.');
+                enableSubmitButton();
+            }
+        });
+
+        // Kupon uygulama mantığı
+        applyCouponBtn.addEventListener('click', async function() {
+            const code = couponCodeInput.value;
+            if (!code) return;
+
+            const planName = document.querySelector('input[name="planAdi"]').value;
+            const originalPrice = parseFloat(document.getElementById('originalPriceText').textContent.replace('₺', ''));
+
+            try {
+                const response = await fetch('/apply-coupon', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code, planName, originalPrice })
+                });
+                const result = await response.json();
+                showToast(result.message, result.success);
+
+                if (result.success) {
+                    document.getElementById('total-price').textContent = `₺${result.newPrice.toFixed(2)}`;
+                    document.getElementById('finalPriceInput').value = result.newPrice.toFixed(2);
+                    document.getElementById('discount-amount').textContent = `-₺${result.discountAmount.toFixed(2)}`;
+                    document.getElementById('applied-coupon-code').textContent = code.toUpperCase();
+                    document.getElementById('discount-row').style.display = 'flex';
+                }
+            } catch (error) {
+                showToast('Kupon uygulanırken bir hata oluştu.', false);
+            }
+        });
+
+        function enableSubmitButton() {
+            submitButton.disabled = false;
+            submitButton.innerHTML = 'Ödemeye Devam Et <i class="bi bi-arrow-right-circle-fill ms-2"></i>';
+        }
+
+        // YENİ: Form doğrulama fonksiyonu güncellendi
+        function validateForm() {
+            let isValid = true;
+            let firstInvalidField = null;
+            showError(''); // Hataları temizle
+
+            const requiredFields = paymentForm.querySelectorAll('[required]');
+            
+            requiredFields.forEach(field => {
+                field.classList.remove('is-invalid');
+                if (!field.value.trim()) {
+                    field.classList.add('is-invalid');
+                    isValid = false;
+                    if (!firstInvalidField) firstInvalidField = field;
+                }
+            });
+
+            // Telefon numarası özel kontrolü
+            const phoneValue = phoneInput.value.replace(/\D/g, ''); // Sadece rakamları al
+            if (phoneInput.required && phoneValue.length !== 10) {
+                phoneInput.classList.add('is-invalid');
+                isValid = false;
+                if (!firstInvalidField) firstInvalidField = phoneInput;
+            }
+
+            if (!isValid) {
+                if (firstInvalidField === phoneInput && phoneValue.length !== 10) {
+                     showError('Lütfen geçerli bir telefon numarası giriniz (Örn: 555 123 45 67).');
+                } else {
+                     showError('Lütfen tüm zorunlu alanları doldurunuz.');
+                }
+                firstInvalidField.focus();
+            }
+            
+            return isValid;
+        }
+        
+        function showError(message) {
+            errorMessageContainer.innerHTML = ''; // Önceki mesajları temizle
+            if (message) {
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-danger d-flex align-items-center';
+                alertDiv.setAttribute('role', 'alert');
+                alertDiv.innerHTML = `<i class="bi bi-exclamation-triangle-fill flex-shrink-0 me-2"></i><div>${message}</div>`;
+                errorMessageContainer.appendChild(alertDiv);
+            }
+        }
+
+        function showToast(message, isSuccess) {
+            const toastEl = document.getElementById('liveToast');
+            const toastTitle = document.getElementById('toast-title');
+            const toastBody = document.getElementById('toast-body');
+
+            toastTitle.textContent = isSuccess ? 'Başarılı!' : 'Hata!';
+            toastBody.textContent = message;
+            
+            toastEl.className = 'toast'; 
+            toastEl.classList.add('show', isSuccess ? 'bg-success' : 'bg-danger', 'text-white');
+            
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    });
+</script>
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+<%- include('partials/footer') %>

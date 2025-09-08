@@ -1,0 +1,78 @@
+<%- include('partials/header', { title: 'Gizlilik Politikası' }) %>
+
+<main>
+    <!-- HERO ALANI -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-7 text-center text-lg-start">
+                    <h1 class="hero-title" data-aos="fade-right">Gizlilik Politikası</h1>
+                    <p class="hero-subtitle" data-aos="fade-right" data-aos-delay="200">Kişisel verilerinizin güvenliğini nasıl sağladığımızı ve haklarınızı nasıl koruduğumuzu öğrenin.</p>
+                </div>
+                <div class="col-lg-5 d-none d-lg-block" data-aos="fade-left">
+                    <div class="hero-animation-grid legal-page-grid">
+                        <div class="shape shape-quarter-br" style="--c: var(--theme-primary); animation-delay: 0.1s;"></div>
+                        <div class="shape shape-triangle-down" style="--c: var(--theme-secondary); animation-delay: 0.3s;"></div>
+                        <div class="shape shape-half-l" style="--c: var(--theme-primary); animation-delay: 0.3s;"></div>
+                        <div class="shape shape-circle" style="--c: var(--theme-accent); animation-delay: 0.4s;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- İÇERİK BÖLÜMÜ -->
+    <section class="content-section">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8" data-aos="fade-up">
+                    <div class="content-wrapper">
+                        <p class="text-muted">Son Güncelleme: 5 Ağustos 2025</p>
+                        
+                        <h2 class="content-title">1. Veri Sorumlusu</h2>
+                        <p>Danışmanlık A.Ş. olarak, kişisel verilerinizin işlenmesinden biz sorumluyuz. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio. Praesent libero. Sed cursus ante dapibus diam. Sed nisi.</p>
+
+                        <h2 class="content-title">2. Hangi Verileri Topluyoruz?</h2>
+                        <p>Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum. Praesent mauris. Fusce nec tellus sed augue semper porta. Mauris massa. Vestibulum lacinia arcu eget nulla. Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos. </p>
+
+                        <h2 class="content-title">3. Verilerinizi Neden İşliyoruz?</h2>
+                        <p>Curabitur sodales ligula in libero. Sed dignissim lacinia nunc. Curabitur tortor. Pellentesque nibh. Aenean quam. In scelerisque sem at dolor. Maecenas mattis. Sed convallis tristique sem. Proin ut ligula vel nunc egestas porttitor. Morbi lectus risus, iaculis vel, suscipit quis, luctus non, massa.</p>
+
+                        <h2 class="content-title">4. Haklarınız Nelerdir?</h2>
+                        <p>Fusce ac turpis quis ligula lacinia aliquet. Mauris ipsum. Nulla metus metus, ullamcorper vel, tincidunt sed, euismod in, nibh. Quisque volutpat condimentum velit. Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<style>
+    :root {
+        --theme-primary: #1f366b;
+        --theme-secondary: #008f70;
+        --theme-accent: #d63361;
+        --theme-light: #f8f9fa;
+    }
+    .hero-section { background-color: var(--theme-light); padding: 100px 0; min-height: 60vh; display: flex; align-items: center; overflow: hidden; }
+    .hero-title { font-size: 3.5rem; font-weight: 800; color: var(--theme-primary); }
+    .hero-subtitle { font-size: 1.25rem; color: var(--theme-dark); max-width: 500px; margin-top: 1rem; }
+    .hero-animation-grid.legal-page-grid {
+        position: relative; width: 100%; max-width: 350px; margin: auto; display: grid;
+        grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 15px;
+        transform: rotate(-25deg) scale(1.1);
+    }
+    .hero-animation-grid::before { content: ''; display: block; padding-bottom: 100%; grid-area: 1 / 1 / 2 / 2; }
+    .shape { width: 100%; height: 100%; background-color: var(--c, #ccc); opacity: 0; transform: scale(0.5); animation: pop-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    @keyframes pop-in { to { opacity: 1; transform: scale(1); } }
+    .shape-circle { border-radius: 50%; }
+    .shape-triangle-down { clip-path: polygon(0 0, 100% 0, 50% 100%); }
+    .shape-quarter-br { border-radius: 0 0 100% 0; }
+    .shape-half-l { border-radius: 100% 0 0 100%; }
+
+    .content-section { padding: 100px 0; }
+    .content-wrapper { background-color: #fff; padding: 3rem; border-radius: 20px; box-shadow: 0 15px 45px rgba(0,0,0,0.07); }
+    .content-title { font-weight: 700; color: var(--theme-primary); margin-top: 2rem; margin-bottom: 1rem; }
+</style>
+
+<%- include('partials/footer') %>

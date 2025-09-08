@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Girişi | Danışmanlık A.Ş.</title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <style>
+        /* RENK PALETİ */
+        :root {
+            --theme-primary: #1f366b;
+            --theme-secondary: #008f70;
+            --theme-accent: #d63361;
+            --theme-light: #f8f9fa;
+            --theme-dark: #343a40;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--theme-light);
+        }
+
+        .login-wrapper {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+            align-items: stretch;
+        }
+
+        /* Sol Taraf: Görsel Alan */
+        .visual-section {
+            flex: 1;
+            background-color: var(--theme-primary);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            color: white;
+        }
+        
+        .visual-section .logo {
+            height: 60px;
+            margin-bottom: 2rem;
+            filter: brightness(0) invert(1); /* Logoyu beyaz yapar */
+        }
+        
+        .visual-section h1 {
+            font-weight: 700;
+            font-size: 2.5rem;
+            text-align: center;
+        }
+        
+        .visual-section p {
+            text-align: center;
+            opacity: 0.8;
+            max-width: 300px;
+        }
+
+        /* Sağ Taraf: Form Alanı */
+        .form-section {
+            flex: 1.5;
+            padding: 4rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .login-container {
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .login-container h2 {
+            font-weight: 700;
+            color: var(--theme-dark);
+        }
+
+        .form-label { font-weight: 600; color: var(--theme-dark); }
+        .form-control {
+            background-color: var(--theme-light);
+            border: 1px solid #e9ecef;
+            padding: 0.9rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        .form-control:focus {
+            background-color: #fff;
+            border-color: var(--theme-secondary);
+            box-shadow: 0 0 0 0.25rem rgba(0, 143, 112, 0.15);
+        }
+        .btn-submit {
+            background-color: var(--theme-accent);
+            color: #fff;
+            padding: 0.9rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        .btn-submit:hover {
+            background-color: #b92b55;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(214, 51, 97, 0.3);
+        }
+
+        /* Animasyonlu Şekiller */
+        .hero-animation-grid {
+            position: absolute;
+            width: 150%;
+            height: 150%;
+            top: 50%;
+            left: 50%;
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 20px;
+            transform: translate(-50%, -50%) rotate(45deg);
+            opacity: 0.1;
+        }
+        .shape {
+            background-color: var(--c, #ccc);
+            opacity: 0;
+            transform: scale(0.5);
+            animation: pop-in 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes pop-in { to { opacity: 1; transform: scale(1); } }
+        .shape-circle { border-radius: 50%; }
+        .shape-triangle-up { clip-path: polygon(50% 0, 0 100%, 100% 100%); }
+        .shape-quarter-tl { border-radius: 100% 0 0 0; }
+
+        @media (max-width: 991.98px) {
+            .visual-section {
+                display: none;
+            }
+            .form-section {
+                flex: 1;
+                padding: 2rem;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="login-wrapper">
+        <!-- Sol Taraf: Görsel Alan -->
+        <div class="visual-section">
+            <div class="hero-animation-grid">
+                <div class="shape shape-circle" style="--c: var(--theme-secondary); animation-delay: 0.1s;"></div>
+                <div class="shape shape-triangle-up" style="--c: var(--theme-accent); animation-delay: 0.2s;"></div>
+                <div class="shape shape-quarter-tl" style="--c: #fff; animation-delay: 0.3s;"></div>
+                <div class="shape shape-circle" style="--c: var(--theme-accent); animation-delay: 0.4s;"></div>
+                <div class="shape shape-triangle-up" style="--c: var(--theme-secondary); animation-delay: 0.5s;"></div>
+                <div class="shape shape-quarter-tl" style="--c: #fff; animation-delay: 0.1s;"></div>
+                <div class="shape shape-circle" style="--c: var(--theme-accent); animation-delay: 0.2s;"></div>
+                <div class="shape shape-triangle-up" style="--c: var(--theme-secondary); animation-delay: 0.3s;"></div>
+                 <!-- ... daha fazla şekil eklenebilir ... -->
+            </div>
+            <div style="position: relative; z-index: 2;">
+                
+                <h1 data-aos="fade-up">Yönetim Paneline Hoş Geldiniz</h1>
+                
+            </div>
+        </div>
+
+        <!-- Sağ Taraf: Form Alanı -->
+        <div class="form-section">
+            <div class="login-container" data-aos="fade-left">
+                <h2 class="mb-4">Giriş Yap</h2>
+                <% if (typeof error !== 'undefined' && error) { %>
+                    <div class="alert alert-danger"><%= error %></div>
+                <% } %>
+                <form action="<%= adminPath %>" method="POST">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Kullanıcı Adı</label>
+                        <input type="text" class="form-control" id="username" name="username" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="password" class="form-label">Şifre</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-submit w-100">Giriş Yap</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+    </script>
+</body>
+</html>

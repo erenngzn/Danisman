@@ -1,0 +1,317 @@
+<%# Bu dosya, gelen mesajlar sayfasının içeriğini barındırır %>
+<style>
+    .filter-toggle-btn .bi-chevron-down {
+        transition: transform 0.3s ease;
+    }
+    .filter-toggle-btn[aria-expanded="true"] .bi-chevron-down {
+        transform: rotate(180deg);
+    }
+    .table-hover tbody tr:hover {
+        background-color: rgba(0,0,0,0.03);
+    }
+    .status-dot {
+        height: 12px;
+        width: 12px;
+        border-radius: 50%;
+        display: inline-block;
+        vertical-align: middle;
+    }
+    .status-dot.new {
+        background-color: #008f70; /* --theme-secondary */
+        box-shadow: 0 0 8px #008f70;
+    }
+    .status-dot.read {
+        background-color: #e0e0e0;
+    }
+    /* Seçim modu stilleri */
+    .selection-actions {
+        display: none;
+    }
+    .selection-mode .selection-actions {
+        display: flex;
+    }
+    .selection-mode .default-actions {
+        display: none;
+    }
+    .select-col {
+        width: 1%;
+        display: none;
+    }
+    .selection-mode .select-col {
+        display: table-cell;
+    }
+</style>
+
+<header class="main-header mb-4">
+    <h1 class="d-flex align-items-center"><i class="bi bi-chat-left-text-fill me-3" style="color: var(--theme-primary);"></i>Gelen Mesajlar</h1>
+    <p class="lead text-muted">Kullanıcılardan gelen iletişim formu mesajlarını buradan görüntüleyebilir ve filtreleyebilirsiniz.</p>
+</header>
+
+<!-- Filtreleme Paneli -->
+<div class="card shadow-sm border-0 mb-4" data-aos="fade-up">
+    <div class="card-header bg-light p-0 border-0">
+        <a class="btn btn-light w-100 text-start d-flex justify-content-between align-items-center p-3 fw-bold filter-toggle-btn" data-bs-toggle="collapse" href="#filterCollapse" role="button" aria-expanded="false" aria-controls="filterCollapse">
+            <span><i class="bi bi-funnel me-2"></i>Mesajları Filtrele</span>
+            <i class="bi bi-chevron-down"></i>
+        </a>
+    </div>
+    <div class="collapse" id="filterCollapse">
+        <div class="card-body p-4">
+            <form action="/admin/dashboard" method="GET">
+                <input type="hidden" name="view" value="messages">
+                <div class="row g-3">
+                    <div class="col-md-6 col-lg-4">
+                        <label for="query" class="form-label">Ad veya E-posta</label>
+                        <input type="text" class="form-control" id="query" name="query" placeholder="Ara..." value="<%= typeof filters !== 'undefined' ? filters.query || '' : '' %>">
+                    </div>
+                    <div class="col-md-6 col-lg-2">
+                        <label for="status" class="form-label">Durum</label>
+                        <select id="status" name="status" class="form-select">
+                            <option value="">Tümü</option>
+                            <option value="unread" <%= typeof filters !== 'undefined' && filters.status === 'unread' ? 'selected' : '' %>>Okunmamış</option>
+                            <option value="read" <%= typeof filters !== 'undefined' && filters.status === 'read' ? 'selected' : '' %>>Okunmuş</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <label for="startDate" class="form-label">Başlangıç Tarihi</label>
+                        <input type="date" class="form-control" id="startDate" name="startDate" value="<%= typeof filters !== 'undefined' ? filters.startDate || '' : '' %>">
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <label for="endDate" class="form-label">Bitiş Tarihi</label>
+                        <input type="date" class="form-control" id="endDate" name="endDate" value="<%= typeof filters !== 'undefined' ? filters.endDate || '' : '' %>">
+                    </div>
+                    <div class="col-12 d-flex justify-content-end">
+                        <a href="/admin/dashboard?view=messages" class="btn btn-secondary me-2">Temizle</a>
+                        <button type="submit" class="btn btn-primary fw-bold">Filtrele</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<% if (data.length > 0) { %>
+    <div class="card shadow-sm border-0" id="messages-container" data-aos="fade-up" data-aos-delay="100">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <div class="fw-bold">
+                <i class="bi bi-list-ul me-2"></i> Mesaj Kutusu
+                <% if(pagination.totalMessages > 0) { %>
+                    <small class="text-muted ms-2">
+                        (<%= pagination.totalMessages %> sonuçtan <%= (pagination.currentPage - 1) * pagination.limit + 1 %>-<%= Math.min(pagination.currentPage * pagination.limit, pagination.totalMessages) %> arası)
+                    </small>
+                <% } %>
+            </div>
+            <div>
+                <div class="selection-actions align-items-center">
+                    <button id="delete-selected-btn" class="btn btn-danger btn-sm me-2">
+                        <i class="bi bi-trash-fill me-1"></i> Seçilenleri Sil
+                    </button>
+                    <button id="cancel-selection-btn" class="btn btn-secondary btn-sm">İptal</button>
+                </div>
+                <div class="default-actions">
+                    <button id="toggle-select-mode-btn" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-check2-square me-1"></i> Seç
+                    </button>
+                </div>
+            </div>
+        </div>
+        <form id="bulk-delete-form" action="/admin/messages/delete-selected" method="POST">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr class="text-muted">
+                                <th class="select-col ps-4 py-3">
+                                    <input class="form-check-input" type="checkbox" id="select-all-checkbox">
+                                </th>
+                                <th class="ps-4 py-3" style="width: 5%;">Durum</th>
+                                <th class="py-3" style="width: 20%;">Gönderen</th>
+                                <th class="py-3" style="width: 40%;">Mesaj</th>
+                                <th class="py-3" style="width: 20%;">Tarih</th>
+                                <th class="text-end pe-4 py-3" style="width: 15%;">İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% data.forEach(message => { %>
+                                <tr class="<%= message.is_read ? '' : 'fw-bold' %>">
+                                    <td class="select-col ps-4">
+                                        <input class="form-check-input message-checkbox" type="checkbox" name="messageIds" value="<%= message.id %>">
+                                    </td>
+                                    <td class="ps-4">
+                                        <span class="status-dot <%= message.is_read ? 'read' : 'new' %>" title="<%= message.is_read ? 'Okundu' : 'Yeni Mesaj' %>"></span>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold"><%= message.name %></div>
+                                        <small class="text-muted"><%= message.email %></small>
+                                    </td>
+                                    <td class="text-truncate" style="max-width: 350px;"><%= message.message %></td>
+                                    <td class="text-muted"><%= new Date(message.created_at).toLocaleString('tr-TR') %></td>
+                                    <td class="text-end pe-4">
+                                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="openMessageModal('<%= message.id %>')">
+                                            <i class="bi bi-eye"></i> Oku
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal-<%= message.id %>">
+                                            <i class="bi bi-trash"></i> Sil
+                                        </button>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- YENİ: Sayfalama Kontrolleri -->
+            <% if (pagination.totalPages > 1) { %>
+                <div class="card-footer bg-white d-flex justify-content-center pt-4">
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination">
+                            <%
+                                const urlParams = new URLSearchParams();
+                                if (filters.query) urlParams.set('query', filters.query);
+                                if (filters.status) urlParams.set('status', filters.status);
+                                if (filters.startDate) urlParams.set('startDate', filters.startDate);
+                                if (filters.endDate) urlParams.set('endDate', filters.endDate);
+                                const queryString = urlParams.toString();
+                            %>
+
+                            <li class="page-item <%= pagination.currentPage === 1 ? 'disabled' : '' %>">
+                                <a class="page-link" href="?view=messages&page=<%= pagination.currentPage - 1 %>&<%= queryString %>">Önceki</a>
+                            </li>
+
+                            <% for(let i = 1; i <= pagination.totalPages; i++) { %>
+                                <li class="page-item <%= i === pagination.currentPage ? 'active' : '' %>" aria-current="page">
+                                    <a class="page-link" href="?view=messages&page=<%= i %>&<%= queryString %>"><%= i %></a>
+                                </li>
+                            <% } %>
+
+                            <li class="page-item <%= pagination.currentPage === pagination.totalPages ? 'disabled' : '' %>">
+                                <a class="page-link" href="?view=messages&page=<%= pagination.currentPage + 1 %>&<%= queryString %>">Sonraki</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            <% } %>
+        </form>
+    </div>
+<% } else { %>
+    <div class="text-center p-5 bg-light rounded" data-aos="fade-in">
+        <i class="bi bi-chat-square-dots fs-1 text-muted"></i>
+        <h4 class="mt-3">Mesaj Bulunamadı</h4>
+        <p class="text-muted">Belirttiğiniz filtre kriterlerine uygun bir mesaj bulunamadı. <br> Filtreleri temizleyerek yeniden deneyebilirsiniz.</p>
+        <a href="/admin/dashboard?view=messages" class="btn btn-primary mt-2">Tüm Filtreleri Temizle</a>
+    </div>
+<% } %>
+
+<!-- Modals for each message -->
+<% data.forEach(message => { %>
+    <!-- View Message Modal -->
+    <div class="modal fade" id="messageModal-<%= message.id %>" tabindex="-1" aria-labelledby="messageModalLabel-<%= message.id %>" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold" id="messageModalLabel-<%= message.id %>">Mesaj Detayı</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body px-4 pb-4">
+                    <div class="d-flex justify-content-between align-items-center bg-light p-3 rounded mb-3">
+                        <div>
+                            <strong class="d-block"><%= message.name %></strong>
+                            <a href="mailto:<%= message.email %>" class="text-muted"><%= message.email %></a>
+                        </div>
+                        <div class="text-muted text-end">
+                            <%= new Date(message.created_at).toLocaleDateString('tr-TR', { day: '2-digit', month: 'long', year: 'numeric' }) %>
+                            <br>
+                            <small><%= new Date(message.created_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) %></small>
+                        </div>
+                    </div>
+                    <p style="white-space: pre-wrap;" class="p-2"><%= message.message %></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal-<%= message.id %>" tabindex="-1" aria-labelledby="deleteModalLabel-<%= message.id %>" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="deleteModalLabel-<%= message.id %>">Mesajı Sil</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Bu mesajı kalıcı olarak silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <form action="/admin/messages/delete/<%= message.id %>" method="POST" class="d-inline">
+                        <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+<% }) %>
+
+<script>
+    // Mesajı okundu olarak işaretle ve modal'ı aç
+    function openMessageModal(messageId) {
+        fetch(`/admin/messages/mark-as-read/${messageId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const messageModal = new bootstrap.Modal(document.getElementById('messageModal-' + messageId));
+                messageModal.show();
+                document.getElementById('messageModal-' + messageId).addEventListener('hidden.bs.modal', function () {
+                    window.location.reload();
+                });
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+
+    // Toplu Silme ve Seçim Modu JavaScript'i
+    document.addEventListener('DOMContentLoaded', function() {
+        const container = document.getElementById('messages-container');
+        if (!container) return;
+
+        const toggleBtn = document.getElementById('toggle-select-mode-btn');
+        const cancelBtn = document.getElementById('cancel-selection-btn');
+        const deleteBtn = document.getElementById('delete-selected-btn');
+        const selectAllCheckbox = document.getElementById('select-all-checkbox');
+        const messageCheckboxes = document.querySelectorAll('.message-checkbox');
+        const bulkDeleteForm = document.getElementById('bulk-delete-form');
+
+        function toggleSelectionMode(active) {
+            if (active) {
+                container.classList.add('selection-mode');
+            } else {
+                container.classList.remove('selection-mode');
+                selectAllCheckbox.checked = false;
+                messageCheckboxes.forEach(cb => cb.checked = false);
+            }
+        }
+
+        toggleBtn.addEventListener('click', () => toggleSelectionMode(true));
+        cancelBtn.addEventListener('click', () => toggleSelectionMode(false));
+
+        selectAllCheckbox.addEventListener('change', function() {
+            messageCheckboxes.forEach(checkbox => {
+                checkbox.checked = this.checked;
+            });
+        });
+
+        deleteBtn.addEventListener('click', function() {
+            const selectedCount = document.querySelectorAll('.message-checkbox:checked').length;
+            if (selectedCount === 0) {
+                alert('Lütfen silmek için en az bir mesaj seçin.');
+                return;
+            }
+            if (confirm(selectedCount + ' adet mesajı silmek istediğinizden emin misiniz?')) {
+                bulkDeleteForm.submit();
+            }
+        });
+    });
+</script>

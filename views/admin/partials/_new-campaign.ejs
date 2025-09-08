@@ -1,0 +1,171 @@
+<%# Bu dosya, canlı önizlemeli ve mobil uyumlu yeni kampanya oluşturma formunu içerir %>
+<header class="main-header mb-4">
+    <h1 class="d-flex align-items-center"><i class="bi bi-send-fill me-3"></i>Yeni E-posta Kampanyası</h1>
+    <p class="lead text-muted">Hedef kitlenize uygun şablonu seçerek gönderimi başlatın.</p>
+</header>
+
+<%# Başarı veya hata mesajlarını göstermek için alan %>
+<% if (filters && filters.status === 'success' && filters.count) { %>
+    <div class="alert alert-success d-flex align-items-center" role="alert" data-aos="fade-in">
+        <i class="bi bi-check-circle-fill me-2 fs-4"></i>
+        <div>
+            <strong>Başarılı!</strong> <%= filters.count %> adet e-posta gönderim kuyruğuna alındı.
+        </div>
+    </div>
+<% } %>
+<% if (filters && filters.status === 'error' && filters.message) { %>
+    <div class="alert alert-danger d-flex align-items-center" role="alert" data-aos="fade-in">
+        <i class="bi bi-exclamation-triangle-fill me-2 fs-4"></i>
+        <div>
+            <strong>Hata!</strong> <%- filters.message %>
+        </div>
+    </div>
+<% } %>
+
+<form action="/admin/email/send" method="POST" class="mt-4">
+    <div class="row g-4">
+        <!-- Sol Panel: Ayarlar -->
+        <div class="col-lg-5 col-md-12">
+            <div class="settings-panel">
+                <!-- Adım 1: Şablon Seçimi -->
+                <div class="card shadow-sm mb-4" data-aos="fade-up">
+                    <div class="card-header py-3">
+                        <h4 class="mb-0 fw-bold text-primary"><span class="badge bg-primary me-2">1</span> Şablon Seçin</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <label for="templateId" class="form-label fw-bold">Gönderilecek E-posta Şablonu:</label>
+                        <select class="form-select form-select-lg" id="templateId" name="templateId" required>
+                            <option value="" disabled selected>Bir şablon seçiniz...</option>
+                            <% if (data && data.length > 0) { %>
+                                <% data.forEach(template => { %>
+                                    <option value="<%= template.id %>"><%= template.name %> - (<%= template.subject %>)</option>
+                                <% }) %>
+                            <% } %>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Adım 2: Alıcı Grubu Seçimi -->
+                <div class="card shadow-sm mb-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="card-header py-3">
+                        <h4 class="mb-0 fw-bold text-primary"><span class="badge bg-primary me-2">2</span> Alıcıları Hedefleyin</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <label class="form-label fw-bold">Bu kampanyayı kimlere göndermek istersiniz?</label>
+                        <div class="list-group">
+                            <label class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3">
+                                <input class="form-check-input flex-shrink-0" style="font-size: 1.3em;" type="radio" name="recipientGroup" value="all" checked>
+                                <span class="pt-1 form-checked-content">
+                                    <strong>Tüm Müşteriler</strong>
+                                    <small class="d-block text-muted">Sistemde kaydı bulunan tüm alıcılara gönder.</small>
+                                </span>
+                                <span class="badge bg-primary rounded-pill ms-auto"><%= planCounts.all || 0 %> müşteri</span>
+                            </label>
+                            <label class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3">
+                                <input class="form-check-input flex-shrink-0" style="font-size: 1.3em;" type="radio" name="recipientGroup" value="Temel Plan">
+                                <span class="pt-1 form-checked-content">
+                                    <strong>Temel Plan Sahipleri</strong>
+                                    <small class="d-block text-muted">Sadece "Temel Plan" satın almış müşterilere gönder.</small>
+                                </span>
+                                <span class="badge bg-secondary rounded-pill ms-auto"><%= planCounts['Temel Plan'] || 0 %> müşteri</span>
+                            </label>
+                             <label class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3">
+                                <input class="form-check-input flex-shrink-0" style="font-size: 1.3em;" type="radio" name="recipientGroup" value="Standart Plan">
+                                <span class="pt-1 form-checked-content">
+                                    <strong>Standart Plan Sahipleri</strong>
+                                    <small class="d-block text-muted">Sadece "Standart Plan" satın almış müşterilere gönder.</small>
+                                </span>
+                                <span class="badge bg-secondary rounded-pill ms-auto"><%= planCounts['Standart Plan'] || 0 %> müşteri</span>
+                            </label>
+                             <label class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3">
+                                <input class="form-check-input flex-shrink-0" style="font-size: 1.3em;" type="radio" name="recipientGroup" value="Premium Plan">
+                                <span class="pt-1 form-checked-content">
+                                    <strong>Premium Plan Sahipleri</strong>
+                                    <small class="d-block text-muted">Sadece "Premium Plan" satın almış müşterilere gönder.</small>
+                                </span>
+                                <span class="badge bg-secondary rounded-pill ms-auto"><%= planCounts['Premium Plan'] || 0 %> müşteri</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                 <!-- Adım 3: Gönderim -->
+                <div class="card shadow-sm" data-aos="fade-up" data-aos-delay="200">
+                    <div class="card-header py-3">
+                        <h4 class="mb-0 fw-bold text-primary"><span class="badge bg-primary me-2">3</span> Onay ve Gönderim</h4>
+                    </div>
+                    <div class="card-body text-center p-4">
+                        <p class="text-muted">Ayarların doğru olduğundan ve önizlemenin istediğiniz gibi göründüğünden emin olduktan sonra kampanyayı başlatabilirsiniz.</p>
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-lg btn-success fw-bold">
+                                <i class="bi bi-send-check-fill me-2"></i>Kampanyayı Başlat
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sağ Panel: Şablon Önizlemesi -->
+        <div class="col-lg-7 col-md-12">
+            <div class="preview-panel sticky-top" data-aos="fade-up">
+                <div class="card shadow-sm">
+                    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                         <h4 class="mb-0 fw-bold text-primary">
+                            <i class="bi bi-eye-fill me-2"></i>Canlı Önizleme
+                        </h4>
+                        <span id="preview-placeholder" class="text-muted">Lütfen bir şablon seçin</span>
+                    </div>
+                    <div class="card-body p-2">
+                        <iframe id="preview-iframe" title="E-posta Önizlemesi"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<!-- Şablon verilerini güvenli bir şekilde sayfaya gömmek için kullanılır -->
+<script id="templates-data" type="application/json">
+    <%- JSON.stringify(data) %>
+</script>
+
+<style>
+   
+    .preview-panel {
+        top: 20px; /* sticky-top için boşluk */
+    }
+    #preview-iframe {
+        width: 100%;
+        height: 75vh; /* Ekran yüksekliğine göre ayarlanabilir */
+        border: none;
+        background-color: #f8f9fa;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const templateSelect = document.getElementById('templateId');
+    const previewIframe = document.getElementById('preview-iframe');
+    const previewPlaceholder = document.getElementById('preview-placeholder');
+
+    // Şablon verilerini script etiketinden güvenli bir şekilde al
+    const templatesDataElement = document.getElementById('templates-data');
+    const allTemplates = JSON.parse(templatesDataElement.textContent);
+
+    templateSelect.addEventListener('change', (event) => {
+        const selectedId = event.target.value;
+        const selectedTemplate = allTemplates.find(t => t.id.toString() === selectedId);
+
+        if (selectedTemplate) {
+            // Seçilen şablonun HTML içeriğini iframe'e yazdır
+            previewIframe.srcdoc = selectedTemplate.body;
+            previewPlaceholder.classList.add('d-none'); // "Lütfen seçin" yazısını gizle
+        } else {
+            // Seçim yoksa iframe'i temizle
+            previewIframe.srcdoc = '';
+            previewPlaceholder.classList.remove('d-none'); // "Lütfen seçin" yazısını göster
+        }
+    });
+});
+</script>

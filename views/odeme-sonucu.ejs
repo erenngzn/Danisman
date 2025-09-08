@@ -1,0 +1,246 @@
+<%- include('partials/header') %>
+
+<style>
+    /* Sayfa genel stilleri */
+    .payment-status-page {
+        background-color: var(--theme-light, #f8f9fa);
+        min-height: 100vh; /* Paneli tam ortalamak için 100vh kullanıldı */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 15px;
+        position: relative;
+        overflow: hidden;
+    }
+    .status-card {
+        background-color: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px -20px rgba(31, 54, 107, 0.2);
+        padding: 40px;
+        max-width: 650px;
+        width: 100%;
+        text-align: center;
+        border-top: 5px solid;
+        z-index: 2; /* Kartın animasyonların üzerinde kalması için */
+        position: relative;
+    }
+    /* Başarı durumu için yeşil üst çizgi */
+    .status-card.success {
+        border-color: var(--theme-secondary, #28a745);
+    }
+    /* Hata durumu için kırmızı üst çizgi */
+    .status-card.failure {
+        border-color: var(--theme-accent, #dc3545);
+    }
+    .status-icon {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+    }
+    .status-icon.success-bg { background-color: rgba(0, 143, 112, 0.1); }
+    .status-icon.failure-bg { background-color: rgba(214, 51, 97, 0.1); }
+
+    .status-card h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 15px;
+        color: var(--theme-primary, #1f366b);
+    }
+    .status-card .lead {
+        font-size: 1.2rem;
+        color: #6c757d;
+        margin-bottom: 30px;
+    }
+    /* Sipariş özeti stilleri */
+    .order-summary {
+        text-align: left;
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        padding: 20px;
+        margin-top: 30px;
+    }
+    .order-summary h3 {
+        font-size: 1.4rem;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: #343a40;
+        border-bottom: 2px solid #e9ecef;
+        padding-bottom: 10px;
+    }
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        font-size: 1rem;
+    }
+    .summary-item .label {
+        font-weight: 600;
+        color: #495057;
+    }
+    .summary-item .value {
+        color: #212529;
+        word-break: break-all;
+    }
+    /* Sipariş numarasını öne çıkaran stil */
+    .summary-item .order-id-value {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--theme-secondary, #008f70);
+    }
+    .btn-home {
+        margin-top: 30px;
+        padding: 12px 30px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+    }
+    .btn-home:hover {
+        transform: translateY(-3px);
+    }
+
+    /* Arka Plan Animasyon Stilleri */
+    .hero-animation-grid {
+        position: absolute;
+        width: 450px;
+        height: 450px;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        grid-auto-rows: 1fr;
+        gap: 15px;
+        z-index: 1;
+        opacity: 0.1;
+    }
+    .animation-grid-left {
+        top: 50%;
+        left: -150px;
+        transform: translateY(-50%) rotate(30deg);
+    }
+    .animation-grid-right {
+        top: 50%;
+        right: -150px;
+        transform: translateY(-50%) rotate(-30deg);
+    }
+    .shape {
+        width: 100%;
+        height: 100%;
+        background-color: var(--c, #ccc);
+        opacity: 0;
+        transform: scale(0.5);
+        animation: pop-in 1s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes pop-in {
+        to { opacity: 1; transform: scale(1); }
+    }
+    .shape-circle { border-radius: 50%; }
+    .shape-triangle-down { clip-path: polygon(0 0, 100% 0, 50% 100%); }
+    .shape-triangle-up { clip-path: polygon(50% 0, 0 100%, 100% 100%); }
+    .shape-quarter-br { border-radius: 0 0 100% 0; }
+    .shape-quarter-bl { border-radius: 0 0 0 100%; }
+    
+    /* Mobil uyumluluk */
+    @media (max-width: 991.98px) {
+        .hero-animation-grid {
+            display: none; /* Mobilde animasyonları gizle */
+        }
+        .status-card {
+            padding: 30px;
+        }
+        .payment-status-page {
+            align-items: flex-start; /* Mobilde üste yasla */
+            padding-top: 60px;
+        }
+    }
+</style>
+
+<main class="payment-status-page">
+    <!-- Arka Plan Animasyonları -->
+    <div class="hero-animation-grid animation-grid-left d-none d-lg-grid">
+        <div class="shape shape-quarter-br" style="--c: var(--theme-primary); animation-delay: 0.1s;"></div>
+        <div class="shape shape-circle" style="--c: var(--theme-accent); animation-delay: 0.2s;"></div>
+        <div class="shape shape-triangle-down" style="--c: var(--theme-secondary); animation-delay: 0.3s;"></div>
+        <div class="shape shape-circle" style="--c: var(--theme-accent); animation-delay: 0.5s;"></div>
+        <div class="shape shape-triangle-up" style="--c: var(--theme-secondary); animation-delay: 0.2s;"></div>
+        <div class="shape" style="background: transparent; animation: none;"></div>
+        <div class="shape shape-circle" style="--c: var(--theme-accent); animation-delay: 0.4s;"></div>
+        <div class="shape shape-triangle-down" style="--c: var(--theme-primary); animation-delay: 0.6s;"></div>
+        <div class="shape shape-circle" style="--c: var(--theme-accent); animation-delay: 0.3s;"></div>
+        <div class="shape shape-quarter-bl" style="--c: var(--theme-secondary); animation-delay: 0.7s;"></div>
+    </div>
+    <div class="hero-animation-grid animation-grid-right d-none d-lg-grid">
+        <div class="shape shape-quarter-br" style="--c: var(--theme-primary); animation-delay: 0.1s;"></div>
+        <div class="shape shape-circle" style="--c: var(--theme-accent); animation-delay: 0.2s;"></div>
+        <div class="shape shape-triangle-down" style="--c: var(--theme-secondary); animation-delay: 0.3s;"></div>
+        <div class="shape shape-circle" style="--c: var(--theme-accent); animation-delay: 0.5s;"></div>
+        <div class="shape shape-triangle-up" style="--c: var(--theme-secondary); animation-delay: 0.2s;"></div>
+        <div class="shape" style="background: transparent; animation: none;"></div>
+        <div class="shape shape-circle" style="--c: var(--theme-accent); animation-delay: 0.4s;"></div>
+        <div class="shape shape-triangle-down" style="--c: var(--theme-primary); animation-delay: 0.6s;"></div>
+        <div class="shape shape-circle" style="--c: var(--theme-accent); animation-delay: 0.3s;"></div>
+        <div class="shape shape-quarter-bl" style="--c: var(--theme-secondary); animation-delay: 0.7s;"></div>
+    </div>
+    
+    <!-- İçerik Kartı -->
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                
+                <% if (status === 'success' && orderDetails) { %>
+                    <!-- BAŞARILI ÖDEME GÖRÜNÜMÜ -->
+                    <div class="status-card success" data-aos="fade-up">
+                        <div class="status-icon success-bg">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--theme-secondary);"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        </div>
+                        <h1>Teşekkürler!</h1>
+                        <p class="lead">Ödemeniz başarıyla alındı. Hizmetiniz en kısa sürede aktif edilecektir.</p>
+
+                        <div class="order-summary">
+                            <h3>Sipariş Özeti</h3>
+                            <div class="summary-item">
+                                <span class="label">Sipariş Numarası:</span>
+                                <span class="value order-id-value"><%= orderDetails.paymentId %></span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="label">Ad Soyad:</span>
+                                <span class="value"><%= orderDetails.buyerName %></span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="label">Satın Alınan Plan:</span>
+                                <span class="value"><%= orderDetails.planName %></span>
+                            </div>
+                        </div>
+
+                        <a href="/" class="btn btn-primary btn-home">Ana Sayfaya Dön</a>
+                    </div>
+
+                <% } else { %>
+                    <!-- BAŞARISIZ ÖDEME GÖRÜNÜMÜ -->
+                    <div class="status-card failure" data-aos="fade-up">
+                        <div class="status-icon failure-bg">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--theme-accent);"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                        </div>
+                        <h1>Bir Hata Oluştu!</h1>
+                        <p class="lead">Ödeme işlemi sırasında bir sorunla karşılaşıldı.</p>
+                        
+                        <% if (message) { %>
+                            <div class="alert alert-danger mt-3">
+                                <strong>Hata Mesajı:</strong> <%= message %>
+                            </div>
+                        <% } %>
+
+                        <a href="/" class="btn btn-secondary btn-home">Ana Sayfaya Dön</a>
+                    </div>
+                <% } %>
+
+            </div>
+        </div>
+    </div>
+</main>
+
+<%- include('partials/footer') %>
